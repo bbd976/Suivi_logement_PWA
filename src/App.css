@@ -2815,3 +2815,414 @@ body {
   font-size: 20px;
   line-height: 1;
 }
+/* Sauvegarde et restauration */
+
+.backup-section {
+  margin: 24px 0 40px;
+  padding: 26px;
+  background: #fff;
+  border: 1px solid #e5edf6;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(30, 65, 110, 0.05);
+}
+
+.backup-intro h2 {
+  margin: 0 0 8px;
+  color: #20345f;
+  font-size: 21px;
+}
+
+.backup-intro p {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.backup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.backup-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #e5edf6;
+  border-radius: 13px;
+  background: #f9fbfe;
+}
+
+.backup-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #eaf3ff;
+  color: #287ee5;
+  font-size: 27px;
+  font-weight: 600;
+}
+
+.backup-card h3 {
+  margin: 0 0 6px;
+  color: #20345f;
+  font-size: 16px;
+}
+
+.backup-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.backup-card button {
+  margin-top: auto;
+}
+
+.backup-message {
+  margin: 18px 0 0;
+  color: #287ee5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.backup-warning {
+  margin: 22px 0 0;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #edf6ff;
+  color: #365b86;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+  .backup-section {
+    padding: 18px;
+  }
+
+  .backup-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Bouton sauvegarde sur la page d'accueil */
+.backup-home-button {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 9px;
+  background: #d94343;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.backup-home-button:hover {
+  background: #bd3030;
+  transform: translateY(-1px);
+}
+
+/* Fenêtre de sauvegarde */
+.backup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 29, 55, 0.48);
+}
+
+.backup-modal {
+  width: 100%;
+  max-width: 720px;
+  padding: 26px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 18px 55px rgba(20, 40, 75, 0.22);
+}
+
+.backup-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.backup-modal-heading h2 {
+  margin: 0 0 6px;
+  color: #20345f;
+  font-size: 22px;
+}
+
+.backup-modal-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.backup-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: #f0f3f8;
+  color: #334155;
+  cursor: pointer;
+}
+
+.backup-close-button:hover {
+  background: #e2e8f0;
+}
+
+.backup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.backup-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #e5edf6;
+  border-radius: 13px;
+  background: #f9fbfe;
+}
+
+.backup-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #eaf3ff;
+  color: #287ee5;
+  font-size: 27px;
+  font-weight: 600;
+}
+
+.backup-card h3 {
+  margin: 0 0 6px;
+  color: #20345f;
+  font-size: 16px;
+}
+
+.backup-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.backup-card button {
+  margin-top: auto;
+}
+
+.backup-message {
+  margin: 18px 0 0;
+  color: #287ee5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.backup-warning {
+  margin: 22px 0 0;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #edf6ff;
+  color: #365b86;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+  .backup-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .backup-modal {
+    padding: 18px;
+  }
+}
+
+
+/* Les quatre rubriques du logement sur une seule ligne */
+.detail-menu {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1000px;
+  margin: 30px auto;
+}
+
+.detail-menu-card {
+  min-width: 0;
+  min-height: 180px;
+}
+
+@media (max-width: 850px) {
+  .detail-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .detail-menu {
+    grid-template-columns: 1fr;
+  }
+}
+
+.amort-report-actions {
+  margin: 0 0 15px;
+}
+
+.amort-report-button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #2879c9;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.amort-report-modal {
+  width: min(1100px, 96vw);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 22px;
+  border-radius: 14px;
+  background: white;
+}
+
+.amort-report-header,
+.amort-report-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.amort-report-header h2 {
+  margin: 0;
+  color: #17264d;
+  font-size: 19px;
+}
+
+.amort-report-header p {
+  margin: 5px 0 15px;
+  color: #687891;
+  font-size: 12px;
+}
+
+.amort-report-category {
+  margin-top: 20px;
+}
+
+.amort-report-category h3 {
+  color: #174e91;
+  font-size: 15px;
+}
+
+.amort-report-item {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #dce5f0;
+  border-radius: 9px;
+}
+
+.amort-report-item h4 {
+  margin: 0 0 10px;
+  color: #17264d;
+}
+
+.amort-report-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-bottom: 12px;
+  color: #536985;
+  font-size: 11px;
+}
+
+.amort-report-item table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.amort-report-item th,
+.amort-report-item td {
+  padding: 8px;
+  border: 1px solid #dce5f0;
+  text-align: right;
+}
+
+.amort-report-item th:first-child,
+.amort-report-item td:first-child {
+  text-align: left;
+}
+
+.amort-report-item th {
+  background: #edf4fc;
+  color: #315782;
+}
+
+.amort-report-footer {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .amort-report-modal,
+  .amort-report-modal * {
+    visibility: visible !important;
+  }
+
+  .amort-report-modal {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .amort-report-footer,
+  .amort-modal-close {
+    display: none !important;
+  }
+
+  .amort-report-item {
+    break-inside: avoid;
+  }
+}

@@ -1,4 +1,3 @@
-
 const DB_NAME = "suivi-logement-db";
 const STORE_NAME = "files";
 const DB_VERSION = 1;
@@ -46,7 +45,8 @@ export async function getFile(id: string): Promise<Blob | null> {
   const db = await openDatabase();
 
   return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE_NAME, "readonly")
+    const request = db
+      .transaction(STORE_NAME, "readonly")
       .objectStore(STORE_NAME)
       .get(id);
 
@@ -76,6 +76,68 @@ export async function deleteFile(id: string): Promise<void> {
     };
 
     transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}
+
+/** Exporte tous les fichiers enregistrés dans IndexedDB. */
+export async function exportStoredFiles(): Promise<
+  Array<{ id: string; blob: Blob }>
+> {
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, "readonly");
+    const store = transaction.objectStore(STORE_NAME);
+    const keysRequest = store.getAllKeys();
+    const valuesRequest = store.getAll();
+
+    transaction.oncomplete = () => {
+      const files = keysRequest.result.map((key, index) => ({
+        id: String(key),
+        blob: valuesRequest.result[index] as Blob,
+      }));
+
+      db.close();
+      resolve(files);
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}
+
+/** Remplace les fichiers IndexedDB par ceux de la sauvegarde. */
+export async function replaceStoredFiles(
+  files: Array<{ id: string; blob: Blob }>
+): Promise<void> {
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, "readwrite");
+    const store = transaction.objectStore(STORE_NAME);
+
+    store.clear();
+
+    files.forEach(({ id, blob }) => {
+      store.put(blob, id);
+    });
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+
+    transaction.onabort = () => {
       db.close();
       reject(transaction.error);
     };

@@ -1,6 +1,8 @@
 
+import { useState } from "react";
 import type { Owner, Property, Modal } from "../types";
 import Icon from "../components/Icon";
+import Sauvegarde from "./Sauvegarde";
 
 type AccueilProps = {
   owners: Owner[];
@@ -35,6 +37,7 @@ export default function Accueil({
   onSetModal,
   onRemoveOwnerPhoto
 }: AccueilProps) {
+  const [showBackup, setShowBackup] = useState(false);
 
   const visibleProperties = properties.filter(
     property => property.ownerId === selectedOwner
@@ -58,6 +61,15 @@ export default function Accueil({
           <h1>Accueil</h1>
           <p>Choisissez un propriétaire, puis un logement.</p>
         </div>
+
+        <button
+          type="button"
+          className="backup-home-button"
+          onClick={() => setShowBackup(true)}
+        >
+          <Icon name="save" size={19} />
+          Sauvegarde
+        </button>
       </header>
 
       <section className="owners-section">
@@ -243,7 +255,9 @@ export default function Accueil({
         Suivi_logement · Votre gestion immobilière en toute simplicité
       </footer>
 
-     
+      {showBackup && (
+        <Sauvegarde onClose={() => setShowBackup(false)} />
+      )}
     </>
   );
 }

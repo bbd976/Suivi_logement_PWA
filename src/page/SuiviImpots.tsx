@@ -400,6 +400,7 @@ export default function SuiviImpots({
 
   const [expandedChargeCategories, setExpandedChargeCategories] =
     useState<string[]>([]);
+    const [showAmortReport, setShowAmortReport] = useState(false);
 
   const property =
     properties.find((item) => item.id === selectedPropertyId) ||
@@ -628,7 +629,35 @@ export default function SuiviImpots({
       (_, index) => item.startYear + index
     );
   };
+const getFullHistory = (item: Amortissement) =>
+  Array.from(
+    { length: item.duration },
+    (_, index) => item.startYear + index
+  );
 
+const getCumulativeDeduction = (
+  item: Amortissement,
+  year: number
+) =>
+  Math.min(
+    item.amount,
+    Object.entries(item.deductions || {})
+      .filter(([deductionYear]) => Number(deductionYear) <= year)
+      .reduce(
+        (total, [, value]) =>
+          total + Math.max(0, Number(value) || 0),
+        0
+      )
+  );
+
+const getRemainingAmountAtYear = (
+  item: Amortissement,
+  year: number
+) =>
+  Math.max(
+    0,
+    item.amount - getCumulativeDeduction(item, year)
+  );
   const getProgress = (item: Amortissement) =>
     item.amount
       ? Math.min(
@@ -1041,6 +1070,29 @@ export default function SuiviImpots({
           color: #687891;
           font-size: 12px;
         }
+          .amort-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 17px;
+}
+
+.amort-heading-row .amort-heading {
+  margin-bottom: 0;
+}
+
+.amort-heading-row .amort-report-actions {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+@media (max-width: 650px) {
+  .amort-heading-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 
         .amort-category {
           margin-bottom: 15px;
@@ -1845,6 +1897,170 @@ export default function SuiviImpots({
           background: white;
           box-shadow: 0 15px 45px rgba(23, 38, 77, .18);
         }
+          .amort-report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(23, 38, 77, .45);
+  backdrop-filter: blur(3px);
+}
+
+.amort-report-modal {
+  width: min(1100px, 96vw);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 22px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 15px 45px rgba(23, 38, 77, .2);
+}
+
+.amort-report-header,
+.amort-report-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.amort-report-header h2 {
+  margin: 0;
+  color: #17264d;
+  font-size: 19px;
+}
+
+.amort-report-header p {
+  margin: 5px 0 15px;
+  color: #687891;
+  font-size: 12px;
+}
+
+.amort-report-actions {
+  margin: 0 0 15px;
+}
+
+.amort-report-button,
+.amort-report-print-button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #2879c9;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.amort-report-category {
+  margin-top: 20px;
+}
+
+.amort-report-category h3 {
+  color: #174e91;
+  font-size: 15px;
+}
+
+.amort-report-item {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #dce5f0;
+  border-radius: 9px;
+}
+
+.amort-report-item h4 {
+  margin: 0 0 10px;
+  color: #17264d;
+}
+
+.amort-report-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-bottom: 12px;
+  color: #536985;
+  font-size: 11px;
+}
+
+.amort-report-table-wrap {
+  overflow-x: auto;
+}
+
+.amort-report-item table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.amort-report-item th,
+.amort-report-item td {
+  padding: 8px;
+  border: 1px solid #dce5f0;
+  text-align: right;
+}
+
+.amort-report-item th:first-child,
+.amort-report-item td:first-child {
+  text-align: left;
+}
+
+.amort-report-item th {
+  background: #edf4fc;
+  color: #315782;
+}
+
+.amort-report-footer {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.amort-report-close-button {
+  padding: 10px 15px;
+  border: 1px solid #dce5f0;
+  border-radius: 8px;
+  background: white;
+  color: #536985;
+  cursor: pointer;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .amort-report-backdrop,
+  .amort-report-backdrop * {
+    visibility: visible !important;
+  }
+
+  .amort-report-backdrop {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    background: white;
+    backdrop-filter: none;
+  }
+
+  .amort-report-modal {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .amort-report-footer,
+  .amort-modal-close {
+    display: none !important;
+  }
+
+  .amort-report-item {
+    break-inside: avoid;
+  }
+}
 
         .amort-modal h3 {
           margin: 0 35px 5px 0;
@@ -2162,13 +2378,24 @@ export default function SuiviImpots({
             </div>
           )}
 
-          <div className="amort-heading">
-            <h2>Mon logement et amortissements</h2>
-            <p>
-              Suivi des biens, équipements et travaux amortissables.
-            </p>
-          </div>
+          <div className="amort-heading-row">
+  <div className="amort-heading">
+    <h2>Mon logement et amortissements</h2>
+    <p>
+      Suivi des biens, équipements et travaux amortissables.
+    </p>
+  </div>
 
+  <div className="amort-report-actions">
+    <button
+      type="button"
+      className="amort-report-button"
+      onClick={() => setShowAmortReport(true)}
+    >
+      Éditer le tableau d'immobilisations et d'amortissements
+    </button>
+  </div>
+</div>
           {categories.map((category) => {
             const categoryItems = propertyItems.filter(
               (item) => item.category === category.name
@@ -3057,6 +3284,180 @@ export default function SuiviImpots({
         </>
       )}
 
+      {showAmortReport && (
+  <div
+    className="amort-report-backdrop"
+    onMouseDown={(event) => {
+      if (event.target === event.currentTarget) {
+        setShowAmortReport(false);
+      }
+    }}
+  >
+    <section
+      className="amort-report-modal"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="amort-report-header">
+        <div>
+          <h2>Tableau des immobilisations et amortissements</h2>
+          <p>
+            {owner.name} — {property.name}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="amort-modal-close"
+          onClick={() => setShowAmortReport(false)}
+        >
+          ×
+        </button>
+      </div>
+
+      <div className="amort-report-content">
+        {propertyItems.length === 0 ? (
+          <p>Aucun élément immobilisé pour ce logement.</p>
+        ) : (
+          categories.map((category) => {
+            const categoryItems = propertyItems.filter(
+              (item) => item.category === category.name
+            );
+
+            if (categoryItems.length === 0) return null;
+
+            return (
+              <section
+                className="amort-report-category"
+                key={category.name}
+              >
+                <h3>{category.name}</h3>
+
+                {categoryItems.map((item) => (
+                  <div
+                    className="amort-report-item"
+                    key={item.id}
+                  >
+                    <h4>{item.name}</h4>
+
+                    <div className="amort-report-summary">
+                      <span>
+                        Montant initial :{" "}
+                        <strong>{euro(item.amount)}</strong>
+                      </span>
+
+                      <span>
+                        Durée :{" "}
+                        <strong>{item.duration} ans</strong>
+                      </span>
+
+                      <span>
+                        Total déduit :{" "}
+                        <strong>
+                          {euro(
+                            Math.min(
+                              item.amount,
+                              getValidatedTotal(item)
+                            )
+                          )}
+                        </strong>
+                      </span>
+
+                      <span>
+                        Reste à amortir :{" "}
+                        <strong>
+                          {euro(
+                            getRemainingAmountAtYear(
+                              item,
+                              item.startYear + item.duration - 1
+                            )
+                          )}
+                        </strong>
+                      </span>
+                    </div>
+
+                    <div className="amort-report-table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Année</th>
+                            <th>Amortissement comptable</th>
+                            <th>Déduction fiscale</th>
+                            <th>Cumul déduit</th>
+                            <th>Reste à amortir</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {getFullHistory(item).map((year) => {
+                            const deduction =
+                              item.deductions?.[String(year)];
+
+                            return (
+                              <tr key={year}>
+                                <td>{year}</td>
+
+                                <td>
+                                  {euro(getAnnualAmount(item))}
+                                </td>
+
+                                <td>
+                                  {deduction === undefined
+                                    ? "Non renseigné"
+                                    : euro(deduction)}
+                                </td>
+
+                                <td>
+                                  {euro(
+                                    getCumulativeDeduction(
+                                      item,
+                                      year
+                                    )
+                                  )}
+                                </td>
+
+                                <td>
+                                  {euro(
+                                    getRemainingAmountAtYear(
+                                      item,
+                                      year
+                                    )
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            );
+          })
+        )}
+      </div>
+
+      <div className="amort-report-footer">
+        <button
+          type="button"
+          className="amort-report-close-button"
+          onClick={() => setShowAmortReport(false)}
+        >
+          Fermer
+        </button>
+
+        <button
+          type="button"
+          className="amort-report-print-button"
+          onClick={() => window.print()}
+        >
+          Imprimer / Enregistrer en PDF
+        </button>
+      </div>
+    </section>
+  </div>
+)}
       {modalCategory && (
         <div
           className="amort-modal-backdrop"
