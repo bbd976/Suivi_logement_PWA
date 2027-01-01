@@ -1,19 +1,16 @@
+
 {
-  "name": "suivi-logement-nv",
+  "name": "suivi-logement",
   "private": true,
   "version": "1.0.1",
   "type": "module",
-  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "electron:dev": "concurrently -k \"npm:dev\" \"wait-on http://127.0.0.1:5174 && electron .\"",
-    "electron:build": "npm run build && electron-builder"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "electron-updater": "^6.8.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -22,32 +19,9 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "concurrently": "*",
-    "electron": "*",
-    "electron-builder": "*",
     "oxlint": "^1.98.0",
     "typescript": "~7.1.2",
     "vite": "^8.4.5",
-    "wait-on": "*"
-  },
-  "build": {
-    "appId": "fr.suivilogement.app",
-    "productName": "Suivi logement",
-    "mac": {
-      "target": "dmg",
-      "category": "public.app-category.finance"
-    },
-    "files": [
-      "dist/**/*",
-      "electron/**/*",
-      "package.json"
-    ],
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "bbd976",
-        "repo": "Suivi_logement_update"
-      }
-    ]
+    "vite-plugin-pwa": "^2.0.0"
   }
 }
