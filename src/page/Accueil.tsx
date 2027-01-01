@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from "react";
 import type { Owner, Property, Modal } from "../types";
 import Icon from "../components/Icon";
 
@@ -35,6 +36,14 @@ export default function Accueil({
   onSetModal,
   onRemoveOwnerPhoto
 }: AccueilProps) {
+  const [updateVersion, setUpdateVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    window.appUpdates?.onAvailable(version => {
+      setUpdateVersion(version);
+    });
+  }, []);
+
   const visibleProperties = properties.filter(
     property => property.ownerId === selectedOwner
   );
@@ -241,6 +250,18 @@ export default function Accueil({
       <footer>
         Suivi_logement · Votre gestion immobilière en toute simplicité
       </footer>
+
+      {updateVersion && (
+        <button
+          type="button"
+          className="update-notification"
+          onClick={() => window.appUpdates?.openDownload()}
+        >
+          <Icon name="download" size={18} />
+          Une nouvelle mise à jour est disponible (v{updateVersion})
+          <span>›</span>
+        </button>
+      )}
     </>
   );
 }

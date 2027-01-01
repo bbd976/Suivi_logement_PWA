@@ -217,6 +217,8 @@ export default function QuittanceLoyer({
 
   const [period, setPeriod] = useState(currentPeriod);
   const [paymentDate, setPaymentDate] = useState(todayString);
+  const [issueDate, setIssueDate] = useState(todayString);
+
   const [rent, setRent] = useState(details.monthlyRent || "");
   const [charges, setCharges] = useState(
     String((Number(details.annualCharges) || 0) / 12)
@@ -250,7 +252,9 @@ export default function QuittanceLoyer({
   const rentValue = Math.max(0, Number(rent) || 0);
   const chargesValue = Math.max(0, Number(charges) || 0);
   const extraValue = addExtra ? Math.max(0, Number(extraAmount) || 0) : 0;
+
   const rentTotal = rentValue + chargesValue;
+  const grandTotal = rentTotal + extraValue;
 
   const duplicate = records.some(
     (record) =>
@@ -338,10 +342,7 @@ export default function QuittanceLoyer({
     setSignatureMode(false);
   }
 
-  function printQuittance(
-    record: QuittanceRecord,
-    action: "print" | "export"
-  ) {
+  function printQuittance(record: QuittanceRecord) {
     const printWindow = window.open("", "_blank");
 
     if (!printWindow) {
@@ -357,6 +358,9 @@ export default function QuittanceLoyer({
     const propertyName = escapeHtml(record.propertyName);
     const propertyAddress = escapeHtml(record.propertyAddress).replace(/\n/g, "<br>");
     const place = escapeHtml(record.issuePlace);
+
+    const fileName = `Quittance de loyer - ${monthLabel(record.period)}`;
+
     const signatureImage = record.signature
       ? `<img class="signature-image" src="${record.signature}" alt="Signature du bailleur" />`
       : "";
@@ -366,7 +370,7 @@ export default function QuittanceLoyer({
         <div class="extra">
           <span>${escapeHtml(record.extraLabel || "Autre montant")}</span>
           <strong>${euros(record.extraAmount)}</strong>
-          <small>Montant complémentaire distinct du loyer et des charges.</small>
+          <small>Montant complémentaire ajouté pour cette période.</small>
         </div>
       `
       : "";
@@ -376,7 +380,7 @@ export default function QuittanceLoyer({
       <html lang="fr">
       <head>
         <meta charset="UTF-8" />
-        <title>${action === "export" ? "Export PDF" : "Impression"} - Quittance de loyer - ${tenantName}</title>
+        <title>${escapeHtml(fileName)}</title>
         <style>
           @page {
             size: A4;
@@ -695,7 +699,7 @@ export default function QuittanceLoyer({
           </table>
 
           <div class="total">
-            <span class="total-label">TOTAL DE LA QUITTANCE</span>
+            <span class="total-label">TOTAL GÉNÉRAL REÇU</span>
             <span class="total-value">${euros(record.total)}</span>
           </div>
 
@@ -713,7 +717,9 @@ export default function QuittanceLoyer({
             </div>
             <div>
               <div class="payment-label">LIEU ET DATE D'ÉMISSION</div>
-              <div class="payment-value">Fait à ${place || "________________"}, le ${formatDate(record.issueDate)}</div>
+              <div class="payment-value">
+                Fait à ${place || "________________"}, le ${formatDate(record.issueDate)}
+              </div>
             </div>
           </div>
 
@@ -724,7 +730,7 @@ export default function QuittanceLoyer({
           </div>
 
           <div class="footer">
-            Document établi pour attester du paiement intégral du loyer et des charges pour la période indiquée.
+            Document établi pour attester du paiement du loyer et des sommes indiquées pour la période mentionnée.
           </div>
         </div>
 
@@ -743,21 +749,27 @@ export default function QuittanceLoyer({
     printWindow.document.open();
     printWindow.document.write(html);
     printWindow.document.close();
+    printWindow.document.title = fileName;
   }
 
-  function saveQuittance(action: "print" | "export") {
+  function saveQuittance(shouldPrint: boolean) {
     if (!selectedTenant) {
       alert("Sélectionnez un locataire actuel pour ce logement.");
       return;
     }
 
-    if (!paymentDate || !period) {
-      alert("Renseignez la période et la date de paiement.");
+    if (!paymentDate || !issueDate || !period) {
+      alert("Renseignez la période, la date de paiement et la date d'émission.");
       return;
     }
 
     if (rentTotal <= 0) {
       alert("Le montant du loyer et des charges doit être supérieur à zéro.");
+      return;
+    }
+
+    if (addExtra && extraValue <= 0) {
+      alert("Renseignez le montant supplémentaire.");
       return;
     }
 
@@ -772,8 +784,6 @@ export default function QuittanceLoyer({
       alert("Renseignez d'abord l'adresse du propriétaire dans sa fiche.");
       return;
     }
-
-    saveSettings();
 
     const record: QuittanceRecord = {
       id: Date.now(),
@@ -793,23 +803,26 @@ export default function QuittanceLoyer({
       extraLabel: addExtra ? extraLabel : "",
       extraAmount: extraValue,
       paymentDate,
-      issueDate: todayString,
-      total: rentTotal,
+      issueDate,
+      total: grandTotal,
       signature,
     };
 
     try {
+      saveSettings();
+
       const next = [...records, record];
 
-      // Sauvegarde de la quittance dans l'application
-      // L'historique du locataire utilise la même clé localStorage.
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       setRecords(next);
 
-      // Ouverture du document selon le bouton choisi
-      printQuittance(record, action);
+      if (shouldPrint) {
+        printQuittance(record);
+      } else {
+        alert("Quittance enregistrée dans l'espace locataire.");
+      }
     } catch {
-      alert("Le stockage est plein. Impossible d'enregistrer cette quittance.");
+      alert("Impossible d'enregistrer cette quittance. Vérifie l'espace disponible.");
     }
   }
 
@@ -929,34 +942,38 @@ export default function QuittanceLoyer({
         </label>
 
         {addExtra && (
-          <div style={{ ...gridStyle, marginTop: 16 }}>
-            <Field label="Libellé du montant supplémentaire">
-              <input
-                style={inputStyle}
-                value={extraLabel}
-                onChange={(event) => setExtraLabel(event.target.value)}
-                placeholder="Dépôt de garantie"
-              />
-            </Field>
+          <>
+            <div style={{ ...gridStyle, marginTop: 16 }}>
+              <Field label="Libellé du montant supplémentaire">
+                <input
+                  style={inputStyle}
+                  value={extraLabel}
+                  onChange={(event) => setExtraLabel(event.target.value)}
+                  placeholder="Dépôt de garantie"
+                />
+              </Field>
 
-            <Field label="Montant supplémentaire (€)">
-              <input
-                style={inputStyle}
-                type="number"
-                min="0"
-                step="0.01"
-                value={extraAmount}
-                onChange={(event) => setExtraAmount(event.target.value)}
-              />
-            </Field>
-          </div>
-        )}
+              <Field label="Montant supplémentaire (€)">
+                <input
+                  style={inputStyle}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={extraAmount}
+                  onChange={(event) => setExtraAmount(event.target.value)}
+                />
+              </Field>
+            </div>
 
-        {addExtra && (
-          <p style={helper}>
-            Ce montant sera indiqué séparément. Il ne sera pas intégré au
-            montant de la quittance de loyer.
-          </p>
+            <p style={helper}>
+              Ce montant est indiqué séparément du loyer et des charges.
+            </p>
+
+            <div style={{ ...totalBox, marginTop: 8 }}>
+              <span>Total général reçu (loyer, charges et supplément)</span>
+              <strong>{euros(grandTotal)}</strong>
+            </div>
+          </>
         )}
       </section>
 
@@ -988,6 +1005,15 @@ export default function QuittanceLoyer({
               value={issuePlace}
               onChange={(event) => setIssuePlace(event.target.value)}
               placeholder="Ex. : Colmar"
+            />
+          </Field>
+
+          <Field label="Date d'émission de la quittance">
+            <input
+              style={inputStyle}
+              type="date"
+              value={issueDate}
+              onChange={(event) => setIssueDate(event.target.value)}
             />
           </Field>
         </div>
@@ -1081,10 +1107,10 @@ export default function QuittanceLoyer({
             padding: 15,
             fontSize: 14,
           }}
-          onClick={() => saveQuittance("print")}
+          onClick={() => saveQuittance(false)}
           disabled={!selectedTenant}
         >
-          Enregistrer la quittance et imprimer
+          Enregistrer dans l'espace locataire
         </button>
 
         <button
@@ -1096,16 +1122,17 @@ export default function QuittanceLoyer({
             color: accent,
             fontSize: 14,
           }}
-          onClick={() => saveQuittance("export")}
+          onClick={() => saveQuittance(true)}
           disabled={!selectedTenant}
         >
-          Enregistrer la quittance et exporter en PDF
+          Enregistrer et imprimer
         </button>
       </div>
 
       <p style={{ color: muted, fontSize: 12, textAlign: "center", marginTop: 10 }}>
-        Pour l'export PDF, choisissez « Enregistrer au format PDF » dans la fenêtre
-        qui s'ouvre, puis sélectionnez le dossier où conserver le document sur votre Mac.
+        Les deux boutons enregistrent la quittance dans l'espace locataire.
+        Le second ouvre l'impression : tu peux alors choisir « Enregistrer au format PDF ».
+        Le nom proposé reprend le mois et l'année de la quittance.
       </p>
     </main>
   );

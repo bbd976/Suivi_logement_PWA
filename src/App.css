@@ -2788,3 +2788,30 @@ body {
     padding: 18px 12px 40px;
   }
 }
+.update-notification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px auto 12px;
+  padding: 11px 18px;
+  border: 1px solid #c9def8;
+  border-radius: 10px;
+  background: #edf5ff;
+  color: #1768bd;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.update-notification:hover {
+  background: #e0efff;
+  box-shadow: 0 3px 10px rgba(23, 104, 189, 0.12);
+}
+
+.update-notification span {
+  font-size: 20px;
+  line-height: 1;
+}
