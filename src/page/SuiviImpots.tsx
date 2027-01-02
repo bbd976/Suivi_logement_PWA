@@ -71,21 +71,15 @@ const chargeCategories: ChargeCategory[] = [
     ],
   },
   {
-    id: "copropriete",
-    title: "Charges de copropriétés",
-    icon: "▦",
-    deductible: true,
-    labels: [
-      "Honoraires du syndic",
-      "Entretien des parties communes",
-      "Nettoyage des parties communes",
-      "Électricité des parties communes",
-      "Entretien de l'ascenseur",
-      "Entretien des espaces verts",
-      "Petites réparations communes",
-      "Frais de gestion de la copropriété",
-    ],
-  },
+  id: "copropriete",
+  title: "Charges de copropriétés",
+  icon: "▦",
+  deductible: true,
+  labels: [
+    "Charges de copropriété récupérables",
+    "Charges de copropriété non récupérables",
+  ],
+},
   {
     id: "gestion",
     title: "Frais de gestion",
@@ -313,18 +307,36 @@ function readExercises(): Exercise[] {
       localStorage.getItem(EXERCISES_KEY) || "[]"
     );
 
-    return saved.map((item: Exercise) => ({
-      ...item,
-      rent: Number(item.rent) || 0,
-      recoveredCharges: Number(item.recoveredCharges) || 0,
-      otherReceipts: Array.isArray(item.otherReceipts)
-        ? item.otherReceipts
-        : [{ id: Date.now() + Math.random(), label: "", amount: 0 }],
-      charges:
-        item.charges && typeof item.charges === "object"
-          ? { ...createDefaultCharges(), ...item.charges }
-          : createDefaultCharges(),
-    }));
+    return saved.map((item: Exercise) => {
+  const defaultCharges = createDefaultCharges();
+  const savedCopropriete = item.charges?.copropriete;
+
+  const coproprieteIsUpdated =
+    Array.isArray(savedCopropriete) &&
+    savedCopropriete.length === 2 &&
+    savedCopropriete[0]?.label ===
+      "Charges de copropriété récupérables" &&
+    savedCopropriete[1]?.label ===
+      "Charges de copropriété non récupérables";
+
+  return {
+    ...item,
+    rent: Number(item.rent) || 0,
+    recoveredCharges: Number(item.recoveredCharges) || 0,
+    otherReceipts: Array.isArray(item.otherReceipts)
+      ? item.otherReceipts
+      : [{ id: Date.now() + Math.random(), label: "", amount: 0 }],
+    charges: {
+      ...defaultCharges,
+      ...(item.charges && typeof item.charges === "object"
+        ? item.charges
+        : {}),
+      copropriete: coproprieteIsUpdated
+        ? savedCopropriete
+        : defaultCharges.copropriete,
+    },
+  };
+});
   } catch {
     return [];
   }
