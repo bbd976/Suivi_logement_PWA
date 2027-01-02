@@ -1,6 +1,6 @@
 const DB_NAME = "suivi-logement-db";
 const STORE_NAME = "files";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -11,6 +11,12 @@ function openDatabase(): Promise<IDBDatabase> {
 
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME);
+      }
+      if (!db.objectStoreNames.contains("journal-operations")) {
+        db.createObjectStore("journal-operations", { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains("journal-categories")) {
+        db.createObjectStore("journal-categories", { keyPath: "id" });
       }
     };
 

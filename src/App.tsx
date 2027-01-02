@@ -9,6 +9,7 @@ import MonLogement from "./page/MonLogement";
 import EspaceLocataire from "./page/EspaceLocataire";
 import QuittanceLoyer from "./page/QuittanceLoyer";
 import SuiviImpots from "./page/SuiviImpots";
+import JournalRecettesDepenses from "./page/JournalRecettesDepenses";
 import Icon from "./components/Icon";
 
 const emptyDetails = (): Details => ({
@@ -513,12 +514,17 @@ function App() {
             />
           )}
 
+          {selectedSpace === "Journal des recettes et dépenses" && (
+            <JournalRecettesDepenses property={selectedProperty} />
+          )}
+
           {selectedSpace &&
             selectedSpace !== "Mon logement" &&
             selectedSpace !== "Espace locataire" &&
             selectedSpace !== "Locataires" &&
             selectedSpace !== "Quittance de loyer" &&
-            selectedSpace !== "Suivi impôts" && (
+            selectedSpace !== "Suivi impôts" &&
+            selectedSpace !== "Journal des recettes et dépenses" && (
               <section className="space-placeholder">
                 <h2>{selectedSpace}</h2>
                 <p>

@@ -13,7 +13,9 @@ const spaces = [
   { id: "home", title: "Mon logement", color: "#287ee5", bg: "#edf6ff" },
   { id: "tenant", title: "Espace locataire", color: "#8958d5", bg: "#f4efff" },
   { id: "receipt", title: "Quittance de loyer", color: "#159c5c", bg: "#edfaf2" },
-  { id: "tax", title: "Suivi impôts", color: "#b77b00", bg: "#fff8e7" }
+  { id: "tax", title: "Suivi impôts", color: "#b77b00", bg: "#fff8e7" },
+  { id: "journal", title: "Journal des recettes et dépenses", color: "#197c88", bg: "#e9f8f8" },
+  { id: "bank", title: "Suivi bancaire", color: "#4355a5", bg: "#eff1ff" }
 ];
 
 export default function FicheLogement({
@@ -92,7 +94,9 @@ export default function FicheLogement({
                   name={
                     item.id === "home" ? "home" :
                     item.id === "tenant" ? "people" :
-                    item.id === "receipt" ? "money" : "file"
+                    item.id === "receipt" ? "money" :
+                    item.id === "journal" ? "file" :
+                    item.id === "bank" ? "building" : "file"
                   }
                   size={29}
                 />
